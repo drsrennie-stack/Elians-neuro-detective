@@ -1120,5 +1120,48 @@ function renderEnd(){
 
 renderIntro();
 </script>
+
+<!-- ============ IFRAME HEIGHT-SENDER (Kajabi / GitHub Pages embed) ============ -->
+<script>
+(function(){
+  var FRAME_ID = 'neuro-detective';
+  var lastSent = 0;
+  function measure(){
+    return Math.max(
+      document.body.scrollHeight, document.documentElement.scrollHeight,
+      document.body.offsetHeight, document.documentElement.offsetHeight
+    );
+  }
+  function postHeight(){
+    var h = measure();
+    if(h === lastSent) return;
+    lastSent = h;
+    try {
+      // Structured message (match on id/frame in the parent)
+      parent.postMessage({ type:'resize', frame:FRAME_ID, id:FRAME_ID, height:h }, '*');
+      // Plain-string fallback for simple embed receivers
+      parent.postMessage('neuro-detective:height:' + h, '*');
+    } catch(e){}
+  }
+  var scheduled = false;
+  function schedule(){
+    if(scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function(){ scheduled = false; postHeight(); });
+  }
+  document.addEventListener('DOMContentLoaded', schedule);
+  window.addEventListener('load', schedule);
+  window.addEventListener('resize', schedule);
+  if(window.ResizeObserver){ new ResizeObserver(schedule).observe(document.body); }
+  // Late layout/font-swap catch-ups
+  [150, 400, 1000].forEach(function(t){ setTimeout(schedule, t); });
+  // Allow the parent to request the height on demand
+  window.addEventListener('message', function(ev){
+    if(ev && ev.data && (ev.data === 'neuro-detective:get-height' || ev.data.type === 'get-height')){
+      lastSent = 0; postHeight();
+    }
+  });
+})();
+</script>
 </body>
 </html>
