@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neuro Detective — Cold Case Files</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFE6D0;
+    --paper-dark:#D9C9A0;
+    --folder:#C9B27E;
+    --ink:#241F1C;
+    --navy:#1F2A38;
+    --navy-dark:#141C27;
+    --stamp-red:#A3312A;
+    --stamp-green:#3F6B4A;
+    --pencil:#6B5D4F;
+    --sparkle-1:#FF9A52;
+    --sparkle-2:#FF6A2B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    background:radial-gradient(ellipse at top, #2A3644 0%, var(--navy-dark) 70%);
+    min-height:100vh;
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 16px 60px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  .drawer{
+    width:100%;
+    max-width:720px;
+    background:linear-gradient(180deg,#26313F,#1B242F);
+    border:1px solid #3B4655;
+    border-radius:6px 6px 0 0;
+    padding:14px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 6px 18px rgba(0,0,0,0.45);
+    gap:12px;
+  }
+  .drawer h1{
+    font-family:'Special Elite', cursive;
+    font-size:1.15rem;
+    letter-spacing:0.06em;
+    color:#EADFC4;
+    margin:0;
+    text-transform:uppercase;
+  }
+  .drawer .sub{
+    font-size:0.68rem;
+    color:#8B96A6;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+  .drawer-right{ display:flex; align-items:center; gap:10px; }
+  .mute-btn{
+    background:transparent;
+    border:1px solid #3B4655;
+    color:#EADFC4;
+    width:34px; height:34px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:1rem;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .mute-btn:hover{ background:rgba(234,223,196,0.08); }
+  .mute-btn:focus-visible{ outline:2px solid var(--stamp-red); }
+  .badge{
+    font-family:'Special Elite', cursive;
+    font-size:0.72rem;
+    color:#EADFC4;
+    background:rgba(163,49,42,0.18);
+    border:1px solid var(--stamp-red);
+    padding:6px 10px;
+    border-radius:3px;
+    text-align:right;
+    line-height:1.5;
+    white-space:nowrap;
+  }
+
+  .stage{
+    width:100%;
+    max-width:720px;
+    position:relative;
+  }
+  .folder{
+    background:var(--paper);
+    background-image:repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px);
+    border:1px solid #B8A26E;
+    border-top:none;
+    border-radius:0 0 6px 6px;
+    padding:28px 26px 30px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.4);
+    position:relative;
+    min-height:420px;
+    overflow:hidden;
+  }
+  .tabs{ display:flex; gap:6px; padding:0 8px; }
+  .tab{
+    background:var(--folder);
+    border:1px solid #B8A26E;
+    border-bottom:none;
+    padding:5px 12px 4px;
+    border-radius:5px 5px 0 0;
+    font-family:'Special Elite', cursive;
+    font-size:0.62rem;
+    color:#5A4A2C;
+    letter-spacing:0.04em;
+  }
+  .tab.active{ background:var(--paper); color:var(--ink); font-weight:bold; }
+  .tab.challenge{ background:var(--stamp-red); color:#F4E9D8; }
+
+  .intro{ text-align:center; padding:20px 10px 6px; }
+  .intro .stamp-title{
+    font-family:'Special Elite', cursive;
+    font-size:1.6rem;
+    color:var(--stamp-red);
+    border:3px solid var(--stamp-red);
+    display:inline-block;
+    padding:10px 22px;
+    transform:rotate(-2deg);
+    letter-spacing:0.05em;
+    margin-bottom:18px;
+    opacity:0.92;
+  }
+  .intro p{
+    font-family:'Courier Prime', monospace;
+    color:var(--pencil);
+    line-height:1.65;
+    max-width:520px;
+    margin:0 auto 14px;
+    font-size:0.95rem;
+  }
+  .intro ul{
+    text-align:left;
+    max-width:480px;
+    margin:0 auto 22px;
+    font-family:'Courier Prime', monospace;
+    color:var(--ink);
+    font-size:0.85rem;
+    line-height:1.6;
+  }
+  .btn{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:0.92rem;
+    background:var(--navy);
+    color:#EADFC4;
+    border:1px solid var(--navy-dark);
+    padding:12px 26px;
+    border-radius:4px;
+    cursor:pointer;
+    letter-spacing:0.03em;
+    transition:transform 0.12s ease, background 0.12s ease;
+  }
+  .btn:hover{ background:#2A3644; transform:translateY(-1px); }
+  .btn:focus-visible{ outline:3px solid var(--stamp-red); outline-offset:2px; }
+  .btn:active{ transform:translateY(0); }
+
+  /* ---------- Difficulty selector ---------- */
+  .diff-legend{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:0.66rem;
+    font-weight:700;
+    letter-spacing:0.14em;
+    color:var(--stamp-red);
+    text-transform:uppercase;
+    text-align:center;
+    margin:4px 0 10px;
+  }
+  .diff-group{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    max-width:560px;
+    margin:0 auto 22px;
+  }
+  .diff-btn{
+    flex:1 1 150px;
+    background:var(--paper);
+    border:1.5px solid #8A7444;
+    border-radius:5px;
+    padding:12px 14px;
+    cursor:pointer;
+    text-align:left;
+    font-family:'IBM Plex Sans', sans-serif;
+    transition:transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .diff-btn:hover{ transform:translateY(-2px); box-shadow:0 5px 12px rgba(0,0,0,0.18); background:#F5EEDA; }
+  .diff-btn:focus-visible{ outline:3px solid var(--navy); outline-offset:2px; }
+  .diff-btn[aria-pressed="true"]{
+    border-color:var(--stamp-red);
+    background:#F5EEDA;
+    box-shadow:inset 0 0 0 2px var(--stamp-red);
+  }
+  .diff-btn .d-name{ font-family:'Special Elite', cursive; font-size:0.98rem; color:var(--navy); display:block; }
+  .diff-btn .d-meta{
+    font-family:'Courier Prime', monospace;
+    font-size:0.68rem;
+    color:var(--stamp-red);
+    display:block;
+    margin:3px 0 5px;
+    letter-spacing:0.03em;
+  }
+  .diff-btn .d-blurb{
+    font-family:'Courier Prime', monospace;
+    font-size:0.74rem;
+    color:var(--pencil);
+    line-height:1.45;
+    display:block;
+  }
+  .diff-btn[aria-pressed="true"] .d-meta::after{ content:" ✓"; }
+
+  .case-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    border-bottom:2px dashed #B8A26E;
+    padding-bottom:12px;
+    margin-bottom:16px;
+  }
+  .case-no{
+    font-family:'Special Elite', cursive;
+    font-size:0.72rem;
+    color:var(--pencil);
+    letter-spacing:0.08em;
+  }
+  .case-no.challenge-flag{ color:var(--stamp-red); }
+  .case-title{
+    font-family:'Special Elite', cursive;
+    font-size:1.3rem;
+    color:var(--ink);
+    margin:4px 0 0;
+  }
+  .progress-box{
+    font-family:'Courier Prime', monospace;
+    font-size:0.75rem;
+    text-align:right;
+    color:var(--pencil);
+    line-height:1.5;
+  }
+
+  .report{
+    font-family:'Courier Prime', monospace;
+    font-size:0.98rem;
+    line-height:1.7;
+    color:var(--ink);
+    background:rgba(255,255,255,0.28);
+    border-left:3px solid var(--pencil);
+    padding:14px 16px;
+    margin-bottom:22px;
+    position:relative;
+  }
+  .report::before{
+    content:"PATIENT PRESENTATION";
+    display:block;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:0.62rem;
+    font-weight:700;
+    letter-spacing:0.14em;
+    color:var(--pencil);
+    margin-bottom:8px;
+  }
+
+  .prompt-line{
+    font-family:'Special Elite', cursive;
+    font-size:0.85rem;
+    color:var(--stamp-red);
+    margin-bottom:12px;
+    letter-spacing:0.02em;
+  }
+
+  .suspects{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:520px){ .suspects{ grid-template-columns:1fr; } }
+
+  .suspect-card{
+    background:var(--paper);
+    border:1.5px solid #B8A26E;
+    border-radius:5px;
+    padding:13px 14px;
+    text-align:left;
+    cursor:pointer;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:0.87rem;
+    font-weight:600;
+    color:var(--ink);
+    transition:transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+  }
+  .suspect-card:hover:not(:disabled){
+    transform:translateY(-2px);
+    box-shadow:0 5px 12px rgba(0,0,0,0.18);
+    background:#F5EEDA;
+  }
+  .suspect-card:focus-visible{ outline:3px solid var(--navy); outline-offset:2px; }
+  .suspect-card:disabled{ cursor:default; }
+  .suspect-card .letter{
+    display:inline-block;
+    width:20px; height:20px;
+    background:var(--navy);
+    color:#EADFC4;
+    border-radius:50%;
+    text-align:center;
+    line-height:20px;
+    font-size:0.7rem;
+    font-family:'Courier Prime', monospace;
+    margin-right:8px;
+  }
+  .suspect-card.correct{ background:#DCE8DE; border-color:var(--stamp-green); }
+  .suspect-card.wrong{ background:#EFD9D6; border-color:var(--stamp-red); }
+  .suspect-card.dim{ opacity:0.55; }
+
+  .typed-box{
+    background:rgba(255,255,255,0.3);
+    border:1.5px dashed var(--stamp-red);
+    border-radius:5px;
+    padding:16px;
+  }
+  .typed-box label{
+    display:block;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:0.68rem;
+    font-weight:700;
+    letter-spacing:0.1em;
+    color:var(--stamp-red);
+    margin-bottom:8px;
+  }
+  .typed-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .typed-row input{
+    flex:1 1 220px;
+    font-family:'Courier Prime', monospace;
+    font-size:0.95rem;
+    padding:10px 12px;
+    border:1.5px solid #B8A26E;
+    border-radius:4px;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .typed-row input:focus-visible{ outline:3px solid var(--navy); outline-offset:1px; }
+  .typed-row input.correct{ border-color:var(--stamp-green); background:#DCE8DE; }
+  .typed-row input.wrong{ border-color:var(--stamp-red); background:#EFD9D6; }
+  .typed-row .btn{ padding:10px 20px; }
+
+  .stamp{
+    position:absolute;
+    top:8px;
+    right:14px;
+    font-family:'Special Elite', cursive;
+    font-size:1.5rem;
+    letter-spacing:0.04em;
+    padding:8px 14px;
+    border:4px double;
+    border-radius:4px;
+    transform:rotate(-8deg) scale(0.4);
+    opacity:0;
+    pointer-events:none;
+    z-index:5;
+  }
+  .stamp.show{ animation:stampSlam 0.42s cubic-bezier(.2,1.6,.4,1) forwards; }
+  .stamp.solved{ color:var(--stamp-green); border-color:var(--stamp-green); }
+  .stamp.missed{ color:var(--stamp-red); border-color:var(--stamp-red); }
+  @keyframes stampSlam{
+    0%{ transform:rotate(-8deg) scale(2.4); opacity:0; }
+    55%{ transform:rotate(-8deg) scale(0.92); opacity:1; }
+    75%{ transform:rotate(-8deg) scale(1.05); }
+    100%{ transform:rotate(-8deg) scale(1); opacity:1; }
+  }
+
+  /* ---------- Center streak stamp + low-fps sparkle ---------- */
+  .center-stamp-wrap{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+    z-index:30;
+    background:rgba(20,28,39,0);
+    transition:background 0.25s ease;
+  }
+  .center-stamp-wrap.active{ background:rgba(20,28,39,0.5); pointer-events:auto; }
+
+  .sparkle{
+    position:absolute;
+    width:clamp(230px, 55vw, 360px);
+    height:clamp(230px, 55vw, 360px);
+    z-index:29;
+    opacity:0;
+    transform:scale(0.7) rotate(0deg);
+    filter:drop-shadow(0 0 20px rgba(255, 122, 61, 0.6));
+    background:
+      linear-gradient(var(--sparkle-1), var(--sparkle-1)) center/9% 100% no-repeat,
+      linear-gradient(var(--sparkle-1), var(--sparkle-1)) center/100% 9% no-repeat,
+      radial-gradient(circle at center, var(--sparkle-2) 0%, transparent 72%);
+    clip-path:polygon(50% 0%, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0% 50%, 39% 38%);
+  }
+  .sparkle.show{ animation:sparkleLowFps 2.4s steps(7, jump-none) infinite; }
+  @keyframes sparkleLowFps{
+    0%{ opacity:0.7; transform:scale(0.8) rotate(0deg); }
+    12%{ opacity:1; transform:scale(1.0) rotate(18deg); }
+    28%{ opacity:0.8; transform:scale(0.85) rotate(45deg); }
+    44%{ opacity:1; transform:scale(1.05) rotate(70deg); }
+    60%{ opacity:0.75; transform:scale(0.9) rotate(100deg); }
+    76%{ opacity:1; transform:scale(1.02) rotate(130deg); }
+    92%{ opacity:0.8; transform:scale(0.85) rotate(155deg); }
+    100%{ opacity:0.7; transform:scale(0.8) rotate(180deg); }
+  }
+
+  .center-stamp-box{
+    position:relative;
+    z-index:31;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+  }
+  .center-stamp{
+    position:relative;
+    font-family:'Special Elite', cursive;
+    font-size:1.85rem;
+    color:var(--stamp-red);
+    border:6px double var(--stamp-red);
+    padding:16px 28px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    transform:rotate(-9deg) scale(0.3);
+    opacity:0;
+    background:rgba(239,230,208,0.96);
+    text-align:center;
+    max-width:320px;
+  }
+  .center-stamp.show{ animation:centerSlam 0.5s cubic-bezier(.2,1.7,.3,1) forwards; }
+  .center-stamp .sub{
+    display:block;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:0.58rem;
+    letter-spacing:0.15em;
+    margin-top:6px;
+    color:var(--navy);
+  }
+  @keyframes centerSlam{
+    0%{ transform:rotate(-9deg) scale(3); opacity:0; }
+    55%{ transform:rotate(-9deg) scale(0.9); opacity:1; }
+    75%{ transform:rotate(-9deg) scale(1.06); }
+    100%{ transform:rotate(-9deg) scale(1); opacity:1; }
+  }
+  .close-streak-btn{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:0.72rem;
+    font-weight:600;
+    letter-spacing:0.05em;
+    background:rgba(239,230,208,0.92);
+    color:var(--navy);
+    border:1.5px solid var(--navy);
+    border-radius:20px;
+    padding:6px 18px;
+    cursor:pointer;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity 0.3s ease, transform 0.3s ease, background 0.15s ease;
+  }
+  .close-streak-btn.show{ opacity:1; transform:translateY(0); }
+  .close-streak-btn:hover{ background:#F5EEDA; }
+  .close-streak-btn:focus-visible{ outline:2px solid var(--stamp-red); outline-offset:2px; }
+
+  .explanation{
+    margin-top:16px;
+    font-family:'Courier Prime', monospace;
+    font-size:0.88rem;
+    line-height:1.6;
+    color:var(--ink);
+    background:rgba(255,255,255,0.35);
+    border:1px dashed #B8A26E;
+    padding:12px 14px;
+    display:none;
+  }
+  .explanation.show{ display:block; }
+  .explanation b{ color:var(--stamp-red); }
+
+  .footer-row{ display:flex; justify-content:flex-end; margin-top:18px; }
+
+  .end{ text-align:center; padding:14px 6px 4px; }
+  .cert{
+    border:2px solid var(--navy);
+    padding:24px 20px;
+    margin:10px auto 20px;
+    max-width:480px;
+    background:rgba(255,255,255,0.3);
+  }
+  .cert .rank{ font-family:'Special Elite', cursive; font-size:1.4rem; color:var(--navy); margin:6px 0 10px; }
+  .cert .score-line{ font-family:'Courier Prime', monospace; font-size:0.95rem; color:var(--pencil); }
+  .cert .streak-line{ font-family:'Courier Prime', monospace; font-size:0.85rem; color:var(--pencil); margin-top:4px; }
+
+  .footer-note{
+    color:#8B96A6;
+    font-size:0.68rem;
+    font-family:'Courier Prime', monospace;
+    text-align:center;
+    margin-top:16px;
+    letter-spacing:0.04em;
+  }
+</style>
+</head>
+<body>
+
+<div class="drawer">
+  <div>
+    <h1>Neurology Division</h1>
+    <div class="sub">Cold Case Files · Diagnostic Unit</div>
+  </div>
+  <div class="drawer-right">
+    <button class="mute-btn" id="muteBtn" aria-label="Toggle music and sound">🔊</button>
+    <div class="badge" id="scoreBadge">SOLVED 0/0<br>STREAK 0</div>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="tabs">
+    <div class="tab active" id="tabLabel">CASE FILE</div>
+  </div>
+  <div class="folder" id="folder"></div>
+  <div class="center-stamp-wrap" id="centerStampWrap">
+    <div class="sparkle" id="sparkle"></div>
+    <div class="center-stamp-box">
+      <div class="center-stamp" id="centerStamp"></div>
+      <button class="close-streak-btn" id="closeStreakBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">Score, chords, and sound effects are synthesized live in your browser — an original noir pastiche, not a recording.</div>
+
+<script>
+/* ============ AUDIO ENGINE — synthesized noir jazz trio ============ */
+const Audio1 = (() => {
+  let ctx = null;
+  let masterGain = null;
+  let musicOn = true;
+  let musicTimer = null;
+  let bassStep = 0;
+  let chordStep = 0;
+
+  // Slow minor-key noir turnaround: Dm7 - G7 - Cmaj7 - A7, two bass notes per chord
+  const bassLine = [73.42, 110.00, 98.00, 87.31, 65.41, 98.00, 110.00, 82.41];
+  const pianoChords = [
+    [146.83, 174.61, 220.00, 261.63], // Dm7
+    [98.00, 123.47, 146.83, 174.61],  // G7
+    [130.81, 164.81, 196.00, 246.94], // Cmaj7
+    [110.00, 138.59, 164.81, 196.00]  // A7
+  ];
+  // One long, mellow trumpet note floating over each chord change
+  const trumpetMelody = [349.23, 246.94, 329.63, 277.18];
+
+  function ensureCtx(){
+    if(!ctx){
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = ctx.createGain();
+      masterGain.gain.value = musicOn ? 0.9 : 0;
+      masterGain.connect(ctx.destination);
+    }
+    if(ctx.state === 'suspended'){ ctx.resume(); }
+    return ctx;
+  }
+
+  // Warm upright-bass style pluck: sine + soft triangle, low-passed
+  function bassNote(freq, time, dur, gainPeak){
+    const c = ensureCtx();
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(gainPeak, time + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    const filt = c.createBiquadFilter();
+    filt.type = 'lowpass'; filt.frequency.value = 460;
+    g.connect(filt).connect(masterGain);
+    const osc = c.createOscillator(); osc.type = 'sine'; osc.frequency.setValueAtTime(freq, time);
+    const osc2 = c.createOscillator(); osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq, time);
+    const g2 = c.createGain(); g2.gain.value = 0.42;
+    osc.connect(g); osc2.connect(g2).connect(g);
+    osc.start(time); osc2.start(time);
+    osc.stop(time + dur + 0.05); osc2.stop(time + dur + 0.05);
+  }
+
+  // Soft jazz-piano-style stab: triangle fundamental + faint sine overtone, quick percussive attack
+  function pianoNote(freq, time, dur, gainPeak){
+    const c = ensureCtx();
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(gainPeak, time + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    const filt = c.createBiquadFilter();
+    filt.type = 'lowpass'; filt.frequency.value = 2800;
+    g.connect(filt).connect(masterGain);
+    const osc1 = c.createOscillator(); osc1.type = 'triangle'; osc1.frequency.value = freq;
+    const osc2 = c.createOscillator(); osc2.type = 'sine'; osc2.frequency.value = freq * 2.01;
+    const g2 = c.createGain(); g2.gain.value = 0.15;
+    osc1.connect(g); osc2.connect(g2).connect(g);
+    osc1.start(time); osc2.start(time);
+    osc1.stop(time + dur + 0.05); osc2.stop(time + dur + 0.05);
+  }
+
+  // Muted (Harmon-style) trumpet: sawtooth through a narrow bandpass + gentle vibrato — used for wrong answers
+  function mutedTrumpetNote(freq, time, dur, gainPeak, bendTo){
+    const c = ensureCtx();
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(gainPeak, time + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq * 2.1; bp.Q.value = 3.2;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2500;
+    g.connect(bp).connect(lp).connect(masterGain);
+    const osc = c.createOscillator(); osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, time);
+    if(bendTo){ osc.frequency.linearRampToValueAtTime(freq * bendTo, time + dur * 0.85); }
+    const lfo = c.createOscillator(); lfo.frequency.value = 5.4;
+    const lfoGain = c.createGain(); lfoGain.gain.value = freq * 0.012;
+    lfo.connect(lfoGain).connect(osc.frequency);
+    osc.connect(g);
+    osc.start(time); lfo.start(time);
+    osc.stop(time + dur + 0.05); lfo.stop(time + dur + 0.05);
+  }
+
+  // Open, bright trumpet for triumphant streak fanfares and the "correct" cue
+  function openTrumpetNote(freq, time, dur, gainPeak){
+    const c = ensureCtx();
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(gainPeak, time + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800;
+    g.connect(lp).connect(masterGain);
+    [0, -6, 6].forEach(detune => {
+      const osc = c.createOscillator(); osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, time); osc.detune.setValueAtTime(detune, time);
+      osc.connect(g);
+      osc.start(time); osc.stop(time + dur + 0.05);
+    });
+  }
+
+  // Soft, round trumpet for the background melody — no mute buzz, gentle round tone with slow vibrato
+  function softTrumpetNote(freq, time, dur, gainPeak){
+    const c = ensureCtx();
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(gainPeak, time + 0.16);
+    g.gain.linearRampToValueAtTime(gainPeak * 0.7, time + dur * 0.65);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500;
+    g.connect(lp).connect(masterGain);
+    const osc1 = c.createOscillator(); osc1.type = 'triangle'; osc1.frequency.setValueAtTime(freq, time);
+    const osc2 = c.createOscillator(); osc2.type = 'sawtooth'; osc2.frequency.setValueAtTime(freq, time);
+    const g2 = c.createGain(); g2.gain.value = 0.14;
+    const lfo = c.createOscillator(); lfo.frequency.value = 4.6;
+    const lfoGain = c.createGain(); lfoGain.gain.setValueAtTime(0, time);
+    lfoGain.gain.linearRampToValueAtTime(freq * 0.006, time + 0.35);
+    lfo.connect(lfoGain).connect(osc1.frequency);
+    lfo.connect(lfoGain).connect(osc2.frequency);
+    osc1.connect(g); osc2.connect(g2).connect(g);
+    osc1.start(time); osc2.start(time); lfo.start(time);
+    osc1.stop(time + dur + 0.1); osc2.stop(time + dur + 0.1); lfo.stop(time + dur + 0.1);
+  }
+
+  function brushHit(time, gainPeak){
+    const c = ensureCtx();
+    const dur = 0.12;
+    const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i = 0; i < data.length; i++){ data[i] = (Math.random() * 2 - 1) * (1 - i / data.length); }
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const filt = c.createBiquadFilter();
+    filt.type = 'bandpass'; filt.frequency.value = 3000;
+    const g = c.createGain();
+    g.gain.setValueAtTime(gainPeak, time);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    src.connect(filt).connect(g).connect(masterGain);
+    src.start(time);
+  }
+
+  function scheduleLoop(){
+    const c = ensureCtx();
+    const t = c.currentTime + 0.05;
+    bassNote(bassLine[bassStep % bassLine.length], t, 1.3, 0.11);
+    brushHit(t + 0.45, 0.026);
+    brushHit(t + 0.85, 0.013);
+    if(bassStep % 2 === 0){
+      const chord = pianoChords[chordStep % pianoChords.length];
+      chord.forEach((f, i) => pianoNote(f, t + 0.05 + i * 0.017, 1.8, 0.045));
+      softTrumpetNote(trumpetMelody[chordStep % trumpetMelody.length], t + 0.25, 1.9, 0.06);
+      chordStep++;
+    }
+    bassStep++;
+    musicTimer = setTimeout(scheduleLoop, 1020);
+  }
+
+  function startMusic(){
+    if(musicTimer) return;
+    ensureCtx();
+    scheduleLoop();
+  }
+
+  function toggleMute(){
+    ensureCtx();
+    musicOn = !musicOn;
+    masterGain.gain.linearRampToValueAtTime(musicOn ? 0.9 : 0, ctx.currentTime + 0.1);
+    return musicOn;
+  }
+
+  function correctSound(){
+    const c = ensureCtx();
+    const t = c.currentTime;
+    // jazzy piano stab (6/9-ish voicing) then a bright, quick trumpet flip up
+    [261.63, 329.63, 392.00, 440.00].forEach((f, i) => pianoNote(f, t + i * 0.01, 0.5, 0.14));
+    openTrumpetNote(523.25, t + 0.12, 0.18, 0.11);
+    openTrumpetNote(659.25, t + 0.26, 0.3, 0.13);
+  }
+
+  function wrongSound(){
+    const c = ensureCtx();
+    const t = c.currentTime;
+    pianoNote(233.08, t, 0.4, 0.08);
+    pianoNote(246.94, t + 0.02, 0.4, 0.06);
+    mutedTrumpetNote(233.08, t + 0.05, 0.35, 0.13, 0.92);
+    mutedTrumpetNote(196.00, t + 0.42, 0.35, 0.13, 0.9);
+    mutedTrumpetNote(164.81, t + 0.80, 0.65, 0.14, 0.85);
+  }
+
+  function fanfare(tier){
+    const c = ensureCtx();
+    const t = c.currentTime;
+    const chordSets = [
+      [261.63, 329.63, 392.00],
+      [261.63, 329.63, 392.00, 523.25],
+      [220.00, 277.18, 329.63, 440.00],
+      [196.00, 246.94, 293.66, 392.00, 493.88],
+      [174.61, 220.00, 261.63, 349.23, 440.00],
+      [164.81, 207.65, 246.94, 329.63, 415.30, 523.25]
+    ];
+    const melodySets = [
+      [392.00, 523.25],
+      [392.00, 523.25, 659.25],
+      [440.00, 587.33, 739.99],
+      [493.88, 659.25, 830.61, 987.77],
+      [523.25, 659.25, 830.61, 1046.50, 1174.66],
+      [587.33, 739.99, 880.00, 1174.66, 1396.91, 1567.98]
+    ];
+    const chord = chordSets[tier] || chordSets[0];
+    const melody = melodySets[tier] || melodySets[0];
+    const chordDur = 0.5 + tier * 0.12;
+    chord.forEach(f => openTrumpetNote(f, t, chordDur, 0.09 + tier * 0.008));
+    melody.forEach((f, i) => openTrumpetNote(f, t + 0.18 + i * 0.15, 0.32, 0.14 + tier * 0.012));
+  }
+
+  return { startMusic, toggleMute, correctSound, wrongSound, fanfare, ensureCtx };
+})();
+
+/* ============ CASE DATA ============ */
+/* level 1 = fundamentals · level 2 = association / subcortical / major arteries · level 3 = brainstem, spinal tracts, cranial nerves, CSF */
+const CASES = [
+  { level:1, name:"The Silent Orator", report:"A 58-year-old presents fully alert. He understands every instruction given to him and can move his lips and tongue without trouble — but his speech comes out slow, effortful, and telegraphic, missing small connecting words entirely.", answer:"Broca's area", options:["Broca's area","Wernicke's area","Primary auditory cortex","Primary motor cortex"], keywords:["broca"], explanation:"Broca's area, in the inferior frontal gyrus, controls the motor production of speech. Damage leaves comprehension intact but breaks fluent output — classic expressive aphasia." },
+  { level:1, name:"The Fluent Nonsense", report:"A patient speaks rapidly and without hesitation, but the sentences are a string of invented words and non-sequiturs. She does not respond appropriately to spoken commands.", answer:"Wernicke's area", options:["Wernicke's area","Broca's area","Prefrontal cortex","Auditory association area"], keywords:["wernicke"], explanation:"Wernicke's area, at the temporal-parietal junction, governs comprehension of spoken and written language. Damage produces fluent but meaningless speech and poor understanding." },
+  { level:1, name:"The Right Side Won't Move", report:"Sudden onset paralysis of the right arm and leg. The left side of the body is completely unaffected. Sensation is intact throughout.", answer:"Primary motor cortex", options:["Primary motor cortex","Primary somatosensory cortex","Cerebellum","Basal ganglia"], keywords:["motor cortex","precentral"], explanation:"The primary motor cortex sits on the precentral gyrus and initiates voluntary movement. Each side controls the opposite side of the body — a left-hemisphere lesion here paralyzes the right side while sparing sensation." },
+  { level:1, name:"Numb to the Touch", report:"The patient can move her left arm normally but reports it 'doesn't feel like it belongs to her' — no sense of touch, pressure, or position.", answer:"Primary somatosensory cortex", options:["Primary somatosensory cortex","Primary motor cortex","Somatosensory association area","Thalamus"], keywords:["somatosensory cortex","postcentral"], explanation:"The primary somatosensory cortex, on the postcentral gyrus, receives conscious touch, pressure, and proprioception from the opposite side of the body — movement itself is untouched." },
+  { level:1, name:"Blind Spot", report:"Sudden loss of vision in part of the visual field. The eyes themselves, on examination, are completely healthy.", answer:"Occipital lobe", options:["Occipital lobe","Temporal lobe","Frontal eye field","Parietal lobe"], keywords:["occipital"], explanation:"The occipital lobe houses the primary visual cortex along the calcarine sulcus — the first stop for raw visual input. Healthy eyes with lost vision point straight to the cortex, not the eyeball." },
+  { level:2, name:"The Face in the Crowd", report:"The patient describes edges, colors, and shapes accurately, but cannot recognize his own wife's face across the table, nor identify common household objects by sight alone.", answer:"Visual association area", options:["Visual association area","Primary visual cortex","Prefrontal cortex","Wernicke's area"], keywords:["visual association"], explanation:"The visual association area surrounds the primary visual cortex and is responsible for recognizing faces and objects. Raw vision works; the meaning layered on top of it does not — visual agnosia." },
+  { level:2, name:"Can't Place That Tune", report:"Hearing tests come back perfectly normal, yet the patient can no longer interpret speech as language, nor recognize a song she has heard a thousand times.", answer:"Auditory association area", options:["Auditory association area","Primary auditory cortex","Wernicke's area","Insula"], keywords:["auditory association"], explanation:"The auditory association area, adjacent to the primary auditory cortex, interprets speech and music. Sound is heard just fine — it simply can't be made sense of." },
+  { level:2, name:"Fingers Full of Mystery", report:"Eyes closed, the patient can feel an object placed in her hand — its warmth, its texture — but cannot say what it is by touch alone.", answer:"Somatosensory association area", options:["Somatosensory association area","Primary somatosensory cortex","Parietal lobe","Insula"], keywords:["somatosensory association"], explanation:"The somatosensory association area, just behind the postcentral gyrus, interprets texture, shape, and spatial orientation. Raw sensation arrives fine; identifying the object from it fails — astereognosis." },
+  { level:1, name:"Drunk Without a Drink", report:"No alcohol on the breath, but the patient staggers on standing, overshoots when reaching for a cup, and cannot perform a smooth, coordinated motion.", answer:"Cerebellum", options:["Cerebellum","Basal ganglia","Vestibular cortex","Brainstem"], keywords:["cerebellum"], explanation:"The cerebellum coordinates movement, posture, and balance. Damage produces exactly this ataxic, uncoordinated presentation, with strength itself unaffected." },
+  { level:2, name:"The Uninvited Tremor", report:"A resting tremor in both hands, muscles rigid, movements slow to start — yet raw strength on testing is completely normal.", answer:"Substantia nigra", options:["Substantia nigra","Basal ganglia (caudate)","Cerebellum","Thalamus"], keywords:["substantia nigra"], explanation:"The substantia nigra, a midbrain nucleus grouped with the basal ganglia by function, is central to regulating movement. Its loss produces the classic tremor-rigidity-slowness triad, with strength preserved." },
+  { level:1, name:"Can't Keep the Thermostat", report:"Body temperature swings wildly through the day, appetite is erratic, and the sleep-wake cycle has fallen into chaos.", answer:"Hypothalamus", options:["Hypothalamus","Thalamus","Epithalamus","Pons"], keywords:["hypothalamus"], explanation:"The hypothalamus is the master control center for homeostasis — temperature, hunger and thirst, and sleep-wake rhythms all trace back to it." },
+  { level:2, name:"Frozen Gaze", report:"The patient cannot voluntarily shift her eyes to track a moving object, though the eye muscles themselves test completely normal.", answer:"Frontal eye field", options:["Frontal eye field","Primary visual cortex","Vestibular cortex","Occipital lobe"], keywords:["frontal eye field","eye field"], explanation:"The frontal eye field, in the middle frontal gyrus, controls voluntary eye movement. Healthy muscles with no voluntary control point to this cortical command center, not the eyes." },
+  { level:1, name:"A Different Man Entirely", report:"Family reports a complete personality shift since the injury — poor judgment, impulsive decisions, and an inability to plan even a simple errand. Strength and speech are untouched.", answer:"Prefrontal cortex", options:["Prefrontal cortex","Primary motor cortex","Frontal eye field","Broca's area"], keywords:["prefrontal"], explanation:"The prefrontal cortex governs executive function — judgment, planning, and personality. It sits anterior to the motor strip, which is why movement and speech remain intact." },
+  { level:2, name:"Fearless to a Fault", report:"The patient shows no fear response even in genuinely dangerous situations, and reacts to unfamiliar people with sudden, disproportionate aggression.", answer:"Amygdala", options:["Amygdala","Hippocampus","Cingulate gyrus","Hypothalamus"], keywords:["amygdala"], explanation:"The amygdala links emotion to memory and governs fear and aggression responses. Its damage blunts fear and can unleash inappropriate aggression." },
+  { level:1, name:"Stuck in the Present", report:"The patient converses normally and recalls childhood clearly, but forgets a visitor's name the moment they leave the room — no new long-term memory is being laid down.", answer:"Hippocampus", options:["Hippocampus","Amygdala","Thalamus","Prefrontal cortex"], keywords:["hippocampus"], explanation:"The hippocampus is essential for forming new long-term memories. Old memories, stored elsewhere, remain accessible — only new ones fail to take root." },
+  { level:2, name:"The World Won't Hold Still", report:"Severe dizziness and a loss of spatial orientation, yet hearing and the inner ear structures both check out clean on exam.", answer:"Vestibular cortex", options:["Vestibular cortex","Cerebellum","Parietal lobe","Insula"], keywords:["vestibular"], explanation:"The vestibular cortex, spanning the posterior insula and parietal cortex, processes balance and spatial orientation at the cortical level — separate from the inner ear hardware itself." },
+  { level:2, name:"Every Meal Tastes Like Nothing", report:"Complete loss of taste — the patient describes all food as flat and undifferentiated. Smell testing is normal.", answer:"Primary gustatory cortex", options:["Primary gustatory cortex","Primary olfactory cortex","Insula","Hypothalamus"], keywords:["gustatory"], explanation:"The primary gustatory cortex, spanning the insula and inferior postcentral gyrus, receives taste input specifically — distinct from the smell pathway, which here tests normal." },
+  { level:2, name:"Lost Sense of Smell", report:"Sudden, isolated loss of smell following a small lesion near the medial temporal lobe. Taste is unaffected.", answer:"Primary olfactory cortex", options:["Primary olfactory cortex","Primary gustatory cortex","Amygdala","Insula"], keywords:["olfactory"], explanation:"The primary olfactory cortex sits at the uncus of the medial temporal lobe and receives smell input — a highly localized structure, easy to knock out in isolation." },
+  { level:2, name:"One-Sided Struggle, Leg First", report:"Weakness affects mostly the leg, with the arm and face comparatively spared — pointing toward the medial motor strip rather than its lateral surface.", answer:"Anterior cerebral artery", options:["Anterior cerebral artery","Middle cerebral artery","Posterior cerebral artery","Basilar artery"], keywords:["anterior cerebral"], explanation:"The anterior cerebral artery supplies the medial surface of the frontal and parietal lobes, where the leg's motor and sensory representation lives — explaining the leg-dominant pattern." },
+  { level:2, name:"Face, Arm, and Speech Down", report:"Sudden weakness of the face and arm on one side, paired with slurred, broken speech — the classic street-corner stroke presentation.", answer:"Middle cerebral artery", options:["Middle cerebral artery","Anterior cerebral artery","Posterior cerebral artery","Vertebral artery"], keywords:["middle cerebral"], explanation:"The middle cerebral artery is the largest branch of the internal carotid and supplies the lateral cerebrum — including the motor and sensory cortex for the face and arm and, on the left, the language areas." },
+  { level:2, name:"Sudden Blackout of Sight", report:"Vision loss with no weakness anywhere in the body — strength and sensation both test entirely normal.", answer:"Posterior cerebral artery", options:["Posterior cerebral artery","Anterior cerebral artery","Middle cerebral artery","Superior cerebellar artery"], keywords:["posterior cerebral"], explanation:"The posterior cerebral artery feeds the occipital lobe. Vision fails while the motor and sensory strips, fed by other vessels, remain untouched." },
+  { level:3, name:"The Bridge Falls Silent", report:"Severe brainstem symptoms — the patient is nearly unresponsive with minimal voluntary movement anywhere. The affected vessel runs up the front of the pons.", answer:"Basilar artery", options:["Basilar artery","Vertebral arteries","Middle cerebral artery","Anterior spinal artery"], keywords:["basilar"], explanation:"The basilar artery, formed from the union of the two vertebral arteries, runs up the front of the pons and supplies the brainstem — a blockage here is catastrophic." },
+  { level:3, name:"The Room is Spinning, Voice Won't Swallow", report:"Sudden vertigo, trouble swallowing, and poor coordination on one side — the pattern traces to a vessel feeding the lateral medulla and lower cerebellum.", answer:"Posterior inferior cerebellar artery (PICA)", options:["Posterior inferior cerebellar artery (PICA)","Anterior inferior cerebellar artery (AICA)","Superior cerebellar artery","Basilar artery"], keywords:["pica","posterior inferior cerebellar"], explanation:"The posterior inferior cerebellar artery, a branch of the vertebral artery, supplies the inferior cerebellum and the lateral medulla — explaining the vertigo, swallowing trouble, and incoordination together." },
+  { level:3, name:"Top of the Cerebellum Down", report:"Coordination trouble confined to the upper surface of the cerebellum. The suspect vessel branches directly off the basilar artery.", answer:"Superior cerebellar artery", options:["Superior cerebellar artery","Anterior inferior cerebellar artery (AICA)","Posterior inferior cerebellar artery (PICA)","Basilar artery"], keywords:["superior cerebellar"], explanation:"The superior cerebellar artery, a branch of the basilar artery, supplies the superior surface of the cerebellum — the more localized twin of PICA and AICA below it." },
+
+  /* ---- LEVEL 3: SPINAL TRACTS ---- */
+  { level:3, name:"The Signal Won't Descend", report:"After a spinal cord injury, one leg is weak and stiff with exaggerated reflexes and an upgoing big toe, yet the patient still feels touch, pain, and temperature normally in that same leg.", answer:"Lateral corticospinal tract", options:["Lateral corticospinal tract","Dorsal columns","Spinothalamic tract","Anterior horn (lower motor neuron)"], keywords:["corticospinal"], explanation:"The lateral corticospinal tract carries voluntary motor commands down the cord. It has already crossed in the medulla (the pyramidal decussation), so a lesion in the cord weakens the SAME side below it, with upper-motor-neuron signs (spasticity, brisk reflexes), while sensation is spared." },
+  { level:3, name:"Lost in the Dark", report:"Below a cord lesion the patient still feels pin-prick and hot versus cold, but has lost vibration sense, fine touch, and any sense of where the foot is without looking — and sways badly the moment the eyes close.", answer:"Dorsal columns", options:["Dorsal columns","Spinothalamic tract","Lateral corticospinal tract","Cerebellum"], keywords:["dorsal column","medial lemniscus"], explanation:"The dorsal column–medial lemniscus pathway carries fine touch, vibration, and proprioception. It ascends on the SAME side of the cord and crosses up in the medulla, so a cord lesion drops these senses ipsilaterally while pain and temperature (a separate tract) survive." },
+  { level:3, name:"Feels No Fire", report:"On one side of the body, beginning a segment or two below a cord lesion, the patient cannot feel pain or hot and cold — but fine touch, vibration, and position sense are all intact.", answer:"Spinothalamic tract", options:["Spinothalamic tract","Dorsal columns","Lateral corticospinal tract","Anterior horn (lower motor neuron)"], keywords:["spinothalamic"], explanation:"The spinothalamic (anterolateral) tract carries pain and temperature. Its fibers cross within one or two segments of entering the cord and then ascend on the OPPOSITE side, so a cord lesion produces contralateral pain/temperature loss a couple of levels below." },
+  { level:3, name:"The Wasting Hand", report:"Muscles in one limb are weak, floppy, visibly shrinking, and twitch on their own beneath the skin — but sensation everywhere tests completely normal.", answer:"Anterior horn (lower motor neuron)", options:["Anterior horn (lower motor neuron)","Lateral corticospinal tract","Dorsal columns","Spinothalamic tract"], keywords:["anterior horn","ventral horn","lower motor"], explanation:"The anterior (ventral) horn houses the lower motor neurons that drive muscle directly. Their loss gives flaccid weakness, wasting, and fasciculations with no sensory change — the mirror image of an upper-motor-neuron corticospinal lesion." },
+
+  /* ---- LEVEL 3: CRANIAL NERVES ---- */
+  { level:3, name:"One Eye Goes Dark", report:"Total blindness in the right eye, and shining a light into it triggers no pupil response at all — yet that eye moves in every direction normally and the other eye sees fine.", answer:"Optic nerve (CN II)", options:["Optic nerve (CN II)","Oculomotor nerve (CN III)","Occipital lobe","Central retinal artery"], keywords:["optic"], explanation:"The optic nerve (CN II) carries vision from a single eye. Cutting it blinds that one eye and abolishes its light reflex — unlike an occipital-lobe stroke, which knocks out a visual FIELD across both eyes, not one whole eye." },
+  { level:3, name:"Down and Out", report:"One eyelid droops shut. Lifted, that eye sits pulled down and outward and cannot look up or inward, and the pupil on that side is wide and will not constrict to light.", answer:"Oculomotor nerve (CN III)", options:["Oculomotor nerve (CN III)","Abducens nerve (CN VI)","Trochlear nerve (CN IV)","Facial nerve (CN VII)"], keywords:["oculomotor"], explanation:"The oculomotor nerve (CN III) drives most eye movements, lifts the eyelid, and carries the parasympathetic fibers that constrict the pupil. Losing it leaves the eye 'down and out,' the lid drooping, and the pupil blown." },
+  { level:3, name:"Won't Turn Outward", report:"One eye cannot turn outward toward the ear on that side. Looking in that direction brings on horizontal double vision, but everything else about the eye is normal.", answer:"Abducens nerve (CN VI)", options:["Abducens nerve (CN VI)","Oculomotor nerve (CN III)","Trochlear nerve (CN IV)","Optic nerve (CN II)"], keywords:["abducens"], explanation:"The abducens nerve (CN VI) drives one muscle, the lateral rectus, which turns the eye outward. Its loss leaves the eye unable to abduct, causing horizontal double vision that worsens toward the weak side." },
+  { level:3, name:"Half a Numb Face", report:"One whole side of the face has gone numb to touch, and the jaw muscles on that side are weak when biting down — but the smile stays symmetric and the forehead wrinkles evenly.", answer:"Trigeminal nerve (CN V)", options:["Trigeminal nerve (CN V)","Facial nerve (CN VII)","Trochlear nerve (CN IV)","Vagus nerve (CN X)"], keywords:["trigeminal"], explanation:"The trigeminal nerve (CN V) carries sensation from the face and powers the muscles of chewing. It handles feeling and biting; the facial nerve, a separate nerve, handles the expressions that here stay intact." },
+  { level:3, name:"The Whole Side Falls", report:"One entire side of the face is paralyzed — the patient cannot wrinkle that half of the forehead, close the eye, or lift the corner of the mouth to smile. Facial sensation is normal.", answer:"Facial nerve (CN VII)", options:["Facial nerve (CN VII)","Trigeminal nerve (CN V)","Hypoglossal nerve (CN XII)","Oculomotor nerve (CN III)"], keywords:["facial"], explanation:"The facial nerve (CN VII) powers all the muscles of facial expression. Because the WHOLE side including the forehead is involved, the lesion is in the nerve itself (a peripheral, lower-motor palsy like Bell's) — a cortical stroke would spare the forehead." },
+  { level:3, name:"Ringing at the Angle", report:"Progressive hearing loss in one ear with constant ringing and unsteadiness, traced to a slow-growing mass pressing on a nerve where the cerebellum meets the pons.", answer:"Vestibulocochlear nerve (CN VIII)", options:["Vestibulocochlear nerve (CN VIII)","Facial nerve (CN VII)","Trigeminal nerve (CN V)","Vestibular cortex"], keywords:["vestibulocochlear","acoustic"], explanation:"The vestibulocochlear nerve (CN VIII) carries both hearing and balance from the inner ear. A tumor at the cerebellopontine angle (vestibular schwannoma / acoustic neuroma) compresses it, giving one-sided hearing loss, tinnitus, and imbalance." },
+  { level:3, name:"The Voice Drops Out", report:"A hoarse, weak voice and trouble swallowing. When the patient says 'ahh,' the uvula pulls away from the weak side, and the gag reflex is gone on that side.", answer:"Vagus nerve (CN X)", options:["Vagus nerve (CN X)","Glossopharyngeal nerve (CN IX)","Hypoglossal nerve (CN XII)","Facial nerve (CN VII)"], keywords:["vagus"], explanation:"The vagus nerve (CN X) supplies the muscles of the palate, pharynx, and larynx. Its loss brings a hoarse voice, swallowing trouble, a dropped palate, and a uvula that deviates TOWARD the intact side." },
+  { level:3, name:"The Tongue Points the Way", report:"Asked to stick out the tongue, the patient's tongue veers to one side, and that half of the tongue is visibly shrunken and twitching.", answer:"Hypoglossal nerve (CN XII)", options:["Hypoglossal nerve (CN XII)","Vagus nerve (CN X)","Facial nerve (CN VII)","Trigeminal nerve (CN V)"], keywords:["hypoglossal"], explanation:"The hypoglossal nerve (CN XII) drives the tongue muscles. When it fails, that half of the tongue wastes and, on protrusion, the tongue deviates TOWARD the weak (lesioned) side, pushed over by the still-working half." },
+
+  /* ---- LEVEL 3: VENTRICLES & CSF FLOW ---- */
+  { level:3, name:"The Flooded Chambers", report:"Pressure is rising through all the fluid-filled chambers of the brain because too much cerebrospinal fluid is being manufactured. The suspect is the tissue that makes the fluid.", answer:"Choroid plexus", options:["Choroid plexus","Arachnoid granulations","Cerebral aqueduct","Corpus callosum"], keywords:["choroid"], explanation:"The choroid plexus lines the ventricles and produces cerebrospinal fluid. Overproduction (or a tumor of it) raises CSF volume and pressure across the whole ventricular system." },
+  { level:3, name:"The Narrow Passage", report:"Imaging shows both lateral ventricles and the third ventricle swollen with fluid, while the fourth ventricle stays normal in size. The blockage sits in the slim channel connecting the third and fourth chambers.", answer:"Cerebral aqueduct", options:["Cerebral aqueduct","Interventricular foramen (of Monro)","Arachnoid granulations","Choroid plexus"], keywords:["cerebral aqueduct","aqueduct","sylvius"], explanation:"The cerebral aqueduct (of Sylvius) carries CSF from the third to the fourth ventricle. Blocking it backs fluid up into the third and lateral ventricles while sparing the fourth — obstructive (noncommunicating) hydrocephalus." },
+  { level:3, name:"Nowhere to Drain", report:"Every chamber and the space around the brain is enlarged with fluid. The fluid is made normally and flows freely, but it is not being reabsorbed back into the bloodstream.", answer:"Arachnoid granulations", options:["Arachnoid granulations","Choroid plexus","Cerebral aqueduct","Interventricular foramen (of Monro)"], keywords:["arachnoid granulation","arachnoid villi","granulation"], explanation:"The arachnoid granulations (villi) return CSF to the venous blood of the superior sagittal sinus. When they fail, fluid backs up everywhere at once — communicating hydrocephalus." },
+  { level:3, name:"Only One Chamber Swells", report:"A single lateral ventricle is ballooning with fluid while its twin on the other side stays normal. The small opening that drains that ventricle into the third is plugged.", answer:"Interventricular foramen (of Monro)", options:["Interventricular foramen (of Monro)","Cerebral aqueduct","Median aperture (of Magendie)","Arachnoid granulations"], keywords:["interventricular foramen","monro"], explanation:"Each interventricular foramen (of Monro) drains one lateral ventricle into the midline third ventricle. Block just one and only that lateral ventricle swells — a clean localizer within the CSF pathway." }
+];
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function normalize(s){
+  return s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+let order = [];
+let idx = 0;
+let score = 0;
+let streak = 0;
+let bestStreak = 0;
+let answered = false;
+let hitMilestones = new Set();
+
+/* ============ DIFFICULTY ============ */
+const DIFFICULTIES = {
+  rookie:    { label:"Rookie",    maxLevel:1, blurb:"Core cortex and the classic lobe localizations." },
+  detective: { label:"Detective", maxLevel:2, blurb:"Adds association areas, subcortical structures, and the major arteries." },
+  chief:     { label:"Chief",     maxLevel:3, blurb:"Everything: brainstem, spinal tracts, cranial nerves, and CSF flow." }
+};
+const DIFF_ORDER = ["rookie","detective","chief"];
+let selectedDifficulty = "detective";
+function poolFor(maxLevel){ return CASES.filter(c => c.level <= maxLevel); }
+
+const STREAK_MILESTONES = [
+  { n: 1,  title: "Detective Intern" },
+  { n: 3,  title: "Rookie Brain Detective" },
+  { n: 6,  title: "Neural Investigator" },
+  { n: 10, title: "Neuro Pro" },
+  { n: 15, title: "Master Brain Profiler" },
+  { n: 20, title: "The Cerebral Sherlock" }
+];
+
+const folder = document.getElementById('folder');
+const scoreBadge = document.getElementById('scoreBadge');
+const tabLabel = document.getElementById('tabLabel');
+const muteBtn = document.getElementById('muteBtn');
+const centerStampWrap = document.getElementById('centerStampWrap');
+const centerStamp = document.getElementById('centerStamp');
+const sparkle = document.getElementById('sparkle');
+const closeStreakBtn = document.getElementById('closeStreakBtn');
+closeStreakBtn.addEventListener('click', hideCenterStamp);
+
+muteBtn.addEventListener('click', () => {
+  const on = Audio1.toggleMute();
+  muteBtn.textContent = on ? '🔊' : '🔇';
+});
+
+function ranking(pct){
+  if(pct === 100) return "Master Diagnostician";
+  if(pct >= 85) return "Chief of Neurology";
+  if(pct >= 70) return "Senior Diagnostician";
+  if(pct >= 50) return "Junior Neurologist";
+  return "Rookie Intern";
+}
+function updateBadge(){ scoreBadge.innerHTML = `SOLVED ${score}/${idx}<br>STREAK ${streak}`; }
+function isChallengeIndex(i){ return (i + 1) % 5 === 0; }
+
+function renderIntro(){
+  tabLabel.textContent = "INTAKE";
+  tabLabel.classList.remove('challenge');
+  const totalCases = CASES.length;
+  const diffButtons = DIFF_ORDER.map(key => {
+    const d = DIFFICULTIES[key];
+    const count = poolFor(d.maxLevel).length;
+    const pressed = key === selectedDifficulty ? 'true' : 'false';
+    return `
+      <button class="diff-btn" role="radio" aria-checked="${pressed}" aria-pressed="${pressed}" data-diff="${key}">
+        <span class="d-name">${d.label}</span>
+        <span class="d-meta">${count} cases</span>
+        <span class="d-blurb">${d.blurb}</span>
+      </button>`;
+  }).join('');
+
+  folder.innerHTML = `
+    <div class="intro">
+      <div class="stamp-title">CASE FILES: OPEN</div>
+      <p>${totalCases} unsolved cases have landed on your desk. Each patient presents with a set
+      of deficits. Your job: read the presentation, and name the brain structure, tract, nerve,
+      or artery responsible.</p>
+      <div class="diff-legend">Choose your caseload</div>
+      <div class="diff-group" role="radiogroup" aria-label="Choose difficulty">
+        ${diffButtons}
+      </div>
+      <ul>
+        <li>Four suspects per case — pick the one the evidence points to.</li>
+        <li>Every fifth case is a handwritten challenge — type your diagnosis, no lineup.</li>
+        <li>Build a streak to earn a title: 1 = Detective Intern, 3 = Rookie Brain Detective, 6 = Neural Investigator, 10 = Neuro Pro, 15 = Master Brain Profiler, 20 = The Cerebral Sherlock.</li>
+        <li>Every answer is followed by the anatomy behind it, correct or not.</li>
+      </ul>
+      <button class="btn" id="startBtn">Begin Investigation →</button>
+    </div>
+  `;
+
+  const diffBtns = Array.from(document.querySelectorAll('.diff-btn'));
+  function selectDiff(key){
+    selectedDifficulty = key;
+    diffBtns.forEach(b => {
+      const on = b.dataset.diff === key;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  diffBtns.forEach((b, i) => {
+    b.addEventListener('click', () => selectDiff(b.dataset.diff));
+    b.addEventListener('keydown', e => {
+      if(e.key === 'ArrowRight' || e.key === 'ArrowDown'){
+        e.preventDefault();
+        const next = diffBtns[(i + 1) % diffBtns.length];
+        selectDiff(next.dataset.diff); next.focus();
+      } else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp'){
+        e.preventDefault();
+        const prev = diffBtns[(i - 1 + diffBtns.length) % diffBtns.length];
+        selectDiff(prev.dataset.diff); prev.focus();
+      }
+    });
+  });
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    Audio1.ensureCtx();
+    Audio1.startMusic();
+    order = shuffle(poolFor(DIFFICULTIES[selectedDifficulty].maxLevel));
+    idx = 0; score = 0; streak = 0; bestStreak = 0; hitMilestones = new Set();
+    updateBadge();
+    renderCase();
+  });
+}
+
+function renderCase(){
+  answered = false;
+  const c = order[idx];
+  const challenge = isChallengeIndex(idx);
+  tabLabel.textContent = challenge ? `CHALLENGE ${idx + 1} / ${order.length}` : `CASE ${idx + 1} / ${order.length}`;
+  tabLabel.classList.toggle('challenge', challenge);
+
+  let interactiveHtml;
+  if(challenge){
+    interactiveHtml = `
+      <div class="typed-box">
+        <label>NO LINEUP FOR THIS ONE — WRITE YOUR DIAGNOSIS</label>
+        <div class="typed-row">
+          <input type="text" id="typedInput" placeholder="Name the structure or artery…" autocomplete="off" />
+          <button class="btn" id="submitTyped">File Diagnosis</button>
+        </div>
+      </div>
+    `;
+  } else {
+    const opts = shuffle(c.options);
+    interactiveHtml = `
+      <div class="suspects" id="suspects">
+        ${opts.map((o, i) => `
+          <button class="suspect-card" data-answer="${o === c.answer}" data-label="${o.replace(/"/g, '&quot;')}">
+            <span class="letter">${String.fromCharCode(65 + i)}</span>${o}
+          </button>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  folder.innerHTML = `
+    <div class="case-meta">
+      <div>
+        <div class="case-no ${challenge ? 'challenge-flag' : ''}">${challenge ? 'HANDWRITTEN CHALLENGE' : 'FILE NO. ' + String(idx + 1).padStart(3, '0')} — UNSOLVED</div>
+        <div class="case-title">${c.name}</div>
+      </div>
+      <div class="progress-box">${DIFFICULTIES[selectedDifficulty].label} · Case ${idx + 1} of ${order.length}<br>Streak: ${streak}</div>
+    </div>
+    <div class="report">${c.report}</div>
+    <div class="prompt-line">WHO — OR WHAT — IS RESPONSIBLE?</div>
+    ${interactiveHtml}
+    <div class="stamp" id="stamp"></div>
+    <div class="explanation" id="explanation"><b>Case notes:</b> ${c.explanation}</div>
+    <div class="footer-row">
+      <button class="btn" id="nextBtn" style="display:none;">
+        ${idx + 1 < order.length ? 'Next Case →' : 'See Final Verdict →'}
+      </button>
+    </div>
+  `;
+
+  if(challenge){
+    const input = document.getElementById('typedInput');
+    const submitBtn = document.getElementById('submitTyped');
+    const submit = () => {
+      if(answered || !input.value.trim()) return;
+      const norm = normalize(input.value);
+      const isCorrect = c.keywords.some(k => norm.includes(k));
+      input.disabled = true;
+      submitBtn.disabled = true;
+      input.classList.add(isCorrect ? 'correct' : 'wrong');
+      processResult(isCorrect, c.answer);
+    };
+    submitBtn.addEventListener('click', submit);
+    input.addEventListener('keydown', e => { if(e.key === 'Enter') submit(); });
+    input.focus();
+  } else {
+    document.querySelectorAll('.suspect-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if(answered) return;
+        const isCorrect = btn.dataset.answer === 'true';
+        document.querySelectorAll('.suspect-card').forEach(b => {
+          b.disabled = true;
+          if(b.dataset.answer === 'true') b.classList.add('correct');
+          else if(b === btn) b.classList.add('wrong');
+          else b.classList.add('dim');
+        });
+        processResult(isCorrect, c.answer);
+      });
+    });
+  }
+}
+
+function showCenterStamp(text, sub){
+  centerStamp.innerHTML = `${text}<span class="sub">${sub}</span>`;
+  centerStamp.classList.remove('show');
+  sparkle.classList.remove('show');
+  closeStreakBtn.classList.remove('show');
+  centerStampWrap.classList.add('active');
+  void centerStamp.offsetWidth;
+  void sparkle.offsetWidth;
+  centerStamp.classList.add('show');
+  sparkle.classList.add('show');
+  setTimeout(() => { closeStreakBtn.classList.add('show'); }, 650);
+}
+
+function hideCenterStamp(){
+  centerStampWrap.classList.remove('active');
+  centerStamp.classList.remove('show');
+  sparkle.classList.remove('show');
+  closeStreakBtn.classList.remove('show');
+}
+
+function processResult(isCorrect, correctAnswerText){
+  if(answered) return;
+  answered = true;
+  const stamp = document.getElementById('stamp');
+  const explanation = document.getElementById('explanation');
+
+  if(isCorrect){
+    score++; streak++; bestStreak = Math.max(bestStreak, streak);
+    stamp.textContent = "CASE CLOSED";
+    stamp.classList.add('solved');
+    Audio1.correctSound();
+  } else {
+    streak = 0;
+    stamp.textContent = "MISDIAGNOSIS";
+    stamp.classList.add('missed');
+    Audio1.wrongSound();
+    explanation.innerHTML = `<b>Correct diagnosis:</b> ${correctAnswerText}. ${explanation.innerHTML}`;
+  }
+  requestAnimationFrame(() => stamp.classList.add('show'));
+  explanation.classList.add('show');
+
+  if(isCorrect){
+    const tierIndex = STREAK_MILESTONES.findIndex(m => m.n === streak);
+    if(tierIndex !== -1 && !hitMilestones.has(streak)){
+      hitMilestones.add(streak);
+      const milestone = STREAK_MILESTONES[tierIndex];
+      setTimeout(() => {
+        Audio1.fanfare(tierIndex);
+        showCenterStamp(milestone.title, `${streak}-CASE STREAK`);
+      }, 300);
+    }
+  } else {
+    hitMilestones = new Set();
+  }
+
+  idx++;
+  updateBadge();
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.addEventListener('click', () => {
+    if(idx < order.length){ renderCase(); } else { renderEnd(); }
+  });
+}
+
+function renderEnd(){
+  tabLabel.textContent = "CASE CLOSED";
+  tabLabel.classList.remove('challenge');
+  const pct = Math.round((score / order.length) * 100);
+  const rank = ranking(pct);
+  folder.innerHTML = `
+    <div class="end">
+      <div class="stamp-title" style="color:var(--stamp-green); border-color:var(--stamp-green);">FILES CLOSED</div>
+      <div class="cert">
+        <div style="font-family:'Courier Prime',monospace; font-size:0.75rem; letter-spacing:0.12em; color:var(--pencil);">DIVISION CERTIFICATION</div>
+        <div class="rank">${rank}</div>
+        <div class="score-line">${score} of ${order.length} cases correctly diagnosed (${pct}%)</div>
+        <div class="streak-line">Longest streak: ${bestStreak} in a row</div>
+      </div>
+      <button class="btn" id="restartBtn">Reopen the Files</button>
+    </div>
+  `;
+  document.getElementById('restartBtn').addEventListener('click', renderIntro);
+}
+
+renderIntro();
+</script>
+</body>
+</html>
